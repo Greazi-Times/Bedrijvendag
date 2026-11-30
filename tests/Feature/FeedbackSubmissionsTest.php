@@ -176,3 +176,16 @@ test('an edition without submissions shows an empty state, not another edition',
     Livewire::test(FeedbackResults::class, ['event' => $empty->id])->call('load')->assertSee('No feedback has been submitted for this edition yet.')->assertDontSee('Should not show');
     Livewire::test(FeedbackSubmissions::class, ['event' => $empty->id])->call('load')->assertSee('No feedback submissions for this edition');
 });
+
+test('switching between students and companies shows the matching submissions', function () {
+    $event = openEvent();
+    $students = customSurvey(event: $event);
+    $companies = customSurvey(audience: 'companies', event: $event);
+    $s = respond($students, ['overall' => 3]);
+    $c = respond($companies, ['overall' => 4]);
+    feedbackAdmin();
+
+    $page = Livewire::test(FeedbackSubmissions::class, ['event' => $event->id])->call('load')->assertCanSeeTableRecords([$s])->assertCanNotSeeTableRecords([$c]);
+    $page->set('audience', 'companies')->assertCanSeeTableRecords([$c])->assertCanNotSeeTableRecords([$s]);
+    $page->set('audience', 'students')->assertCanSeeTableRecords([$s])->assertCanNotSeeTableRecords([$c]);
+});

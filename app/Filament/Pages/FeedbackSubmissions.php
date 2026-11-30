@@ -64,15 +64,14 @@ class FeedbackSubmissions extends Page implements HasTable
     public function table(Table $table): Table
     {
         $url = fn (FeedbackResponse $r): string => FeedbackSubmission::getUrl(['response' => $r->id] + $this->scopeParams() + $this->filterParams());
-        $list = $this->list();
 
         return $table
-            ->query(fn (): Builder => $list->query()->with(['survey.event', 'formVersion', 'answers' => fn ($q) => $q->whereNotNull('value_number')]))
+            ->query(fn (): Builder => $this->list()->query()->with(['survey.event', 'formVersion', 'answers' => fn ($q) => $q->whereNotNull('value_number')]))
             ->defaultSort('id', 'desc')
             ->recordUrl($url)
             ->searchable()
             ->emptyStateHeading('No feedback submissions for this edition')
-            ->searchUsing(fn (Builder $query, string $search) => $list->search($query, $search))
+            ->searchUsing(fn (Builder $query, string $search) => $this->list()->search($query, $search))
             ->searchPlaceholder('Search written answers or #reference')
             ->columns([
                 TextColumn::make('id')->label('Reference')->formatStateUsing(fn ($state) => '#'.$state)->sortable(),
@@ -84,9 +83,9 @@ class FeedbackSubmissions extends Page implements HasTable
             ])
             ->filters([
                 Filter::make('submitted')->label('Submitted')->schema([DatePicker::make('from'), DatePicker::make('until')])
-                    ->query(fn (Builder $query, array $data) => $list->between($query, $data['from'] ?? null, $data['until'] ?? null)),
+                    ->query(fn (Builder $query, array $data) => $this->list()->between($query, $data['from'] ?? null, $data['until'] ?? null)),
                 TernaryFilter::make('comments')->label('Written feedback')->placeholder('All')->trueLabel('With written feedback')->falseLabel('Without written feedback')
-                    ->queries(true: fn (Builder $query) => $list->withComments($query, true), false: fn (Builder $query) => $list->withComments($query, false), blank: fn (Builder $query) => $query),
+                    ->queries(true: fn (Builder $query) => $this->list()->withComments($query, true), false: fn (Builder $query) => $this->list()->withComments($query, false), blank: fn (Builder $query) => $query),
             ])
             ->recordActions([Action::make('view')->label('View')->icon('heroicon-m-eye')->url($url)])
             ->paginated([10, 25, 50]);
