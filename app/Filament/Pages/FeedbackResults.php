@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Pages\Concerns\ScopesFeedback;
 use App\Models\Event;
 use App\Models\FeedbackAnswer;
 use App\Models\FeedbackResponse;
@@ -23,6 +24,7 @@ use UnitEnum;
  */
 class FeedbackResults extends Page
 {
+    use ScopesFeedback;
     use WithPagination;
 
     protected string $view = 'filament.pages.feedback-results';
@@ -37,41 +39,21 @@ class FeedbackResults extends Page
 
     protected static ?int $navigationSort = 4;
 
-    private const MAX_EDITIONS = 8;
-
-    /** @var list<int|string> */
-    #[Url]
-    public array $events = [];
-
-    #[Url]
-    public string $audience = FeedbackSurvey::STUDENTS;
-
     #[Url]
     public ?string $question = null;
 
     #[Url]
     public string $search = '';
 
-    public static function canAccess(): bool
-    {
-        return auth()->user()?->can('feedback.view') ?? false;
-    }
-
     public function mount(): void
     {
-        $this->events = $this->events !== [] ? $this->events : array_filter([Event::query()->whereHas('feedbackSurveys.responses')->orderByDesc('date')->value('id') ?? Event::query()->orderByDesc('date')->value('id')]);
+        $this->selectEdition();
     }
 
     public function updated(string $property): void
     {
         $this->resetPage();
         $property === 'audience' && $this->question = null;
-    }
-
-    /** @return list<int> */
-    private function eventIds(): array
-    {
-        return array_slice(array_values(array_unique(array_map('intval', $this->events))), 0, self::MAX_EDITIONS);
     }
 
     /** @return EloquentCollection<int, FeedbackSurvey> oldest edition first */

@@ -73,7 +73,7 @@ test('without the feedback permission nobody can change or even see a survey', f
     feedbackAdmin(['events.view', 'feedback.view']);
 
     managerFor($event)->assertTableActionHidden('activate', $survey)->assertTableActionHidden('settings', $survey)->assertTableActionHidden('reset', $survey);
-    Livewire::test(FeedbackResults::class)->assertOk();
+    Livewire::test(FeedbackResults::class)->call('load')->assertOk();
 
     test()->actingAs(reviewerWithout(['events.view', 'forms.view']));
     Livewire::test(FeedbackResults::class)->assertForbidden();
@@ -119,7 +119,7 @@ test('the global feedback templates are edited in the forms resource and cannot 
     expect(fn () => $template->delete())->toThrow(LogicException::class);
 });
 
-test('results page: filters, comparison and moderation of written answers', function () {
+test('results page: one edition at a time, search and moderation of written answers', function () {
     $first = openEvent();
     $second = openEvent(['name' => 'Bedrijvendag 2028', 'date' => '2028-03-01']);
 
@@ -128,20 +128,21 @@ test('results page: filters, comparison and moderation of written answers', func
         test()->post(feedbackUrl($survey), ['answers' => ['overall_rating' => $rating, 'liked_most' => "Nice {$event->name} +31612345678"]])->assertSessionHasNoErrors();
     }
     $answer = FeedbackAnswer::query()->where('question_key', 'liked_most')->orderBy('id')->first();
+    $other = FeedbackAnswer::query()->where('question_key', 'liked_most')->orderByDesc('id')->first();
     feedbackAdmin();
 
-    $page = Livewire::test(FeedbackResults::class, ['events' => [$first->id, $second->id], 'audience' => 'students'])
-        ->assertOk()->assertSee('Comparison between editions')->assertSee('Bedrijvendag 2028')->assertSee('+31612345678');
+    $page = Livewire::test(FeedbackResults::class, ['event' => $first->id, 'audience' => 'students'])->call('load')
+        ->assertOk()->assertDontSee('Comparison between editions')->assertSee('Nice Bedrijvendag 2027')->assertDontSee('Nice Bedrijvendag 2028');
 
-    $page->set('search', '2028')->assertDontSee('Nice Bedrijvendag 2027')->assertSee('Nice Bedrijvendag 2028');
+    $page->set('search', '2028')->assertDontSee('Nice Bedrijvendag 2028'); // never finds another edition
     $page->set('search', '')->call('redact', $answer->id);
     expect($answer->fresh()->value_text)->toBeNull()->and($answer->fresh()->redacted_at)->not->toBeNull();
-    $page->call('remove', FeedbackAnswer::query()->where('question_key', 'liked_most')->orderByDesc('id')->value('id'));
-    expect(FeedbackAnswer::query()->where('question_key', 'liked_most')->count())->toBe(1);
 
-    // Ratings cannot be removed through the text moderation.
-    $page->call('remove', FeedbackAnswer::query()->where('question_key', 'overall_rating')->value('id'));
-    expect(FeedbackAnswer::query()->where('question_key', 'overall_rating')->count())->toBe(2);
+    // Moderation is limited to the selected edition.
+    $page->call('remove', FeedbackAnswer::query()->where('question_key', 'overall_rating')->value('id'))->assertNotFound();
+    expect(FeedbackAnswer::query()->where('question_key', 'overall_rating')->count())->toBe(2); // ratings cannot be removed
+    Livewire::test(FeedbackResults::class, ['event' => $first->id])->call('load')->call('remove', $other->id)->assertNotFound();
+    expect(FeedbackAnswer::query()->where('question_key', 'liked_most')->count())->toBe(2);
 });
 
 test('a moderator without delete permission cannot redact or remove answers', function () {
@@ -150,7 +151,7 @@ test('a moderator without delete permission cannot redact or remove answers', fu
     $answer = FeedbackAnswer::query()->where('question_key', 'liked_most')->first();
     feedbackAdmin(['feedback.view']);
 
-    Livewire::test(FeedbackResults::class, ['events' => [$survey->event_id]])->assertDontSee('Redact')->call('redact', $answer->id)->assertForbidden();
+    Livewire::test(FeedbackResults::class, ['event' => $survey->event_id])->call('load')->assertDontSee('Redact')->call('redact', $answer->id)->assertForbidden();
     expect($answer->fresh()->value_text)->toBe('hello');
 });
 
@@ -159,7 +160,7 @@ test('markup in written answers is escaped in the administration', function () {
     test()->post(feedbackUrl($survey), ['answers' => ['overall_rating' => 3, 'liked_most' => '<img src=x onerror=alert(1)>']]);
     feedbackAdmin();
 
-    Livewire::test(FeedbackResults::class, ['events' => [$survey->event_id]])->assertDontSeeHtml('<img src=x')->assertSee('&lt;img src=x onerror=alert(1)&gt;', false);
+    Livewire::test(FeedbackResults::class, ['event' => $survey->event_id])->call('load')->assertDontSeeHtml('<img src=x')->assertSee('&lt;img src=x onerror=alert(1)&gt;', false);
 });
 
 test('the results page stays within the Livewire component limit however many questions there are', function () {
@@ -173,7 +174,7 @@ test('the results page stays within the Livewire component limit however many qu
     test()->post(feedbackUrl($survey), ['answers' => ['overall_rating' => 3, 'extra_7' => 5]])->assertSessionHasNoErrors();
     feedbackAdmin();
 
-    $html = Livewire::test(FeedbackResults::class, ['events' => [$survey->event_id]])->assertOk()->html();
+    $html = Livewire::test(FeedbackResults::class, ['event' => $survey->event_id])->call('load')->assertOk()->html();
 
     expect(substr_count($html, 'wire:snapshot'))->toBeLessThanOrEqual(1);
     expect(FeedbackSurveys::class)->toBeString();

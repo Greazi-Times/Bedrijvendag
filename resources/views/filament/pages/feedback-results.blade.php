@@ -1,36 +1,25 @@
 @php
     use App\Services\Analytics\FeedbackStats;
 
-    $report = $this->getReport();
-    $surveys = $report['surveys'];
-    $headline = $report['headline'];
+    // The page opens at once with placeholders; the statistics are computed after the first paint (wire:init).
+    $report = $this->ready ? $this->getReport() : null;
+    $surveys = $report['surveys'] ?? collect();
+    $headline = $report['headline'] ?? null;
     $canModerate = auth()->user()?->can('feedback.delete');
     $bar = fn (float $percent): string => 'width: '.max(0, min(100, $percent)).'%';
     $score = fn (array $g): string => number_format(FeedbackStats::rating($g)['average'], 2).' / '.$g['max'];
 @endphp
 
-<x-filament-panels::page>
-    {{-- Filters --}}
-    <div class="flex flex-col gap-4 rounded-xl bg-white p-4 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10 sm:flex-row sm:items-start sm:justify-between">
-        <fieldset>
-            <legend class="mb-2 text-sm font-medium text-gray-950 dark:text-white">Editions <span class="font-normal text-gray-500">(select several to compare)</span></legend>
-            <div class="flex flex-wrap gap-x-5 gap-y-2">
-                @foreach ($report['editions'] as $edition)
-                    <label class="flex items-center gap-2 text-sm">
-                        <x-filament::input.checkbox wire:model.live="events" :value="$edition->id" />
-                        {{ $edition->name }}
-                    </label>
-                @endforeach
-            </div>
-        </fieldset>
-        <div class="flex gap-2" role="group" aria-label="Audience">
-            <x-filament::button wire:click="$set('audience', 'students')" :color="$audience === 'students' ? 'primary' : 'gray'" size="sm">Students ({{ $report['students'] }})</x-filament::button>
-            <x-filament::button wire:click="$set('audience', 'companies')" :color="$audience === 'companies' ? 'primary' : 'gray'" size="sm">Companies ({{ $report['companies'] }})</x-filament::button>
-        </div>
-    </div>
+<x-filament-panels::page wire:init="load">
+    @include('filament.pages.feedback.nav', ['active' => 'overview'] + ($report ? ['counts' => ['students' => $report['students'], 'companies' => $report['companies']]] : []))
 
-    @if ($surveys->isEmpty())
-        <p class="text-sm text-gray-500">Select at least one edition.</p>
+    @if (! $report)
+        @include('filament.pages.feedback.skeleton-results')
+    @else
+    <div wire:loading wire:target="event,audience">@include('filament.pages.feedback.skeleton-results')</div>
+    <div wire:loading.remove wire:target="event,audience" class="flex flex-col gap-y-8">
+    @if ($surveys->isEmpty() || $report['total'] === 0)
+        <p class="rounded-xl bg-white p-4 text-sm text-gray-500 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">No feedback has been submitted for this edition yet.</p>
     @else
         {{-- Overview --}}
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -126,53 +115,6 @@
             @endforeach
         </section>
 
-        {{-- Comparison between editions --}}
-        @if ($surveys->count() > 1)
-            <section class="space-y-3">
-                <h2 class="text-base font-semibold text-gray-950 dark:text-white">Comparison between editions</h2>
-                <p class="text-sm text-gray-500">Only questions with the same identifier, type, scale and options in at least two selected editions. Ratings show the average and, in brackets, the number of ratings.</p>
-                <div class="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="border-b border-gray-200 text-start text-xs text-gray-500 dark:border-white/10">
-                                <th class="px-4 py-2 text-start font-medium">Question</th>
-                                @foreach ($surveys as $s)<th class="px-4 py-2 text-start font-medium">{{ $s->event->name }}</th>@endforeach
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="border-b border-gray-100 dark:border-white/5">
-                                <td class="px-4 py-2 text-gray-500">Responses</td>
-                                @foreach ($surveys as $s)<td class="px-4 py-2">{{ $s->responses()->count() }}</td>@endforeach
-                            </tr>
-                            @forelse ($report['comparable'] as $g)
-                                @if ($g['type'] === 'rating')
-                                    <tr class="border-b border-gray-100 dark:border-white/5">
-                                        <td class="px-4 py-2">{{ $g['label'] }}</td>
-                                        @foreach ($surveys as $s)
-                                            @php $one = $g['per_survey'][$s->id] ?? null; $res = $one ? FeedbackStats::rating($one) : null; @endphp
-                                            <td class="px-4 py-2">{!! $res && $res['average'] !== null ? '<strong>'.number_format($res['average'], 2).'</strong> <span class="text-gray-500">('.$res['n'].')</span>' : '<span class="text-gray-400">–</span>' !!}</td>
-                                        @endforeach
-                                    </tr>
-                                @else
-                                    @foreach (FeedbackStats::choices($g) as $option)
-                                        <tr class="border-b border-gray-100 dark:border-white/5">
-                                            <td class="px-4 py-2">{{ $g['label'] }} <span class="text-gray-500">· {{ $option['label'] }}</span></td>
-                                            @foreach ($surveys as $s)
-                                                @php $one = $g['per_survey'][$s->id] ?? null; $row = $one ? collect(FeedbackStats::choices($one))->firstWhere('value', $option['value']) : null; @endphp
-                                                <td class="px-4 py-2">{!! $row ? $row['percent'].'% <span class="text-gray-500">of '.$one['respondents'].'</span>' : '<span class="text-gray-400">–</span>' !!}</td>
-                                            @endforeach
-                                        </tr>
-                                    @endforeach
-                                @endif
-                            @empty
-                                <tr><td colspan="{{ $surveys->count() + 1 }}" class="px-4 py-3 text-gray-500">No question is comparable between these editions.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        @endif
-
         {{-- Written answers --}}
         <section class="space-y-3">
             <h2 class="text-base font-semibold text-gray-950 dark:text-white">Written answers</h2>
@@ -199,14 +141,15 @@
                                 <p class="mt-1 whitespace-pre-line break-words">{{ $answer->value_text }}</p>
                             @endif
                         </div>
+                        <div class="flex shrink-0 items-center gap-2">
+                            <x-filament::link :href="\App\Filament\Pages\FeedbackSubmission::getUrl(['response' => $answer->feedback_response_id, 'highlight' => $answer->question_key] + $this->scopeParams())" size="sm">View submission</x-filament::link>
                         @if ($canModerate)
-                            <div class="flex shrink-0 gap-2">
                                 @unless ($answer->redacted_at)
                                     <x-filament::button size="xs" color="warning" wire:click="redact({{ $answer->id }})" wire:confirm="Erase the text of this answer?">Redact</x-filament::button>
                                 @endunless
                                 <x-filament::button size="xs" color="danger" wire:click="remove({{ $answer->id }})" wire:confirm="Remove this answer permanently?">Remove</x-filament::button>
-                            </div>
                         @endif
+                        </div>
                     </li>
                 @empty
                     <li class="p-4 text-sm text-gray-500">No written answers match.</li>
@@ -214,5 +157,7 @@
             </ul>
             <x-filament::pagination :paginator="$report['texts']" />
         </section>
+    @endif
+    </div>
     @endif
 </x-filament-panels::page>
