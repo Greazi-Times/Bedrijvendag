@@ -94,8 +94,8 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => (int) env('AUTH_PASSWORD_RESET_EXPIRE', 60), // minutes a reset link stays valid
-            'throttle' => (int) env('AUTH_PASSWORD_RESET_THROTTLE', 60), // seconds between two links for one account
+            'expire' => (int) env('AUTH_PASSWORD_RESET_EXPIRE', 30), // minutes a reset link stays valid
+            'throttle' => (int) env('AUTH_PASSWORD_RESET_THROTTLE', 15), // seconds between two links for one account
         ],
     ],
 
