@@ -31,6 +31,12 @@ return [
         'permissions.updated' => 'warning',
         'users.deleted' => 'warning',
         'audit.exported' => 'warning',
+        'security.lockout.activated' => 'warning',
+        'security.lockout.unlocked' => 'high',
+        'security.account.blocked' => 'high',
+        'security.account.unblocked' => 'high',
+        'security.ip.blocked' => 'high',
+        'security.ip.unblocked' => 'high',
         'audit.retention.pruned' => 'warning',
     ],
 

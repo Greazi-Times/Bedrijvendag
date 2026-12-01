@@ -1,0 +1,65 @@
+<?php
+
+return [
+    'account_blocked' => 'This account has been blocked by an administrator. Contact the ATIx Bedrijvendag organisers to have it restored.',
+    'severity' => ['informational' => 'Informational', 'low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'critical' => 'Critical'],
+    'mail' => [
+        'greeting' => 'Hello :name,',
+        'regards' => 'Kind regards,',
+        'team' => 'ATIx Bedrijvendag',
+        'reset' => [
+            'subject' => 'Reset your ATIx Bedrijvendag password',
+            'intro' => 'We received a request to reset the password of your account.',
+            'button' => 'Choose a new password',
+            'expires' => 'This link is valid for :minutes minutes and can be used once.',
+            'ignore' => 'Did not request this? Then you can ignore this email: your password stays the same.',
+        ],
+        'user' => [
+            'failed' => [
+                'subject' => 'Security notice: unsuccessful sign-in attempts on your account',
+                'intro' => 'We detected multiple unsuccessful attempts to sign in to your ATIx Bedrijvendag account.',
+                'attempts' => 'Failed attempts in a row: :count',
+                'latest' => 'Latest attempt: :at (:timezone)',
+                'ip' => 'Originating IP address: :ip',
+                'locked' => 'Your account is temporarily locked until :until (:timezone). Signing in with a password is not possible until then.',
+                'not_locked' => 'Your account is not locked yet, but another incorrect password will lock it temporarily.',
+                'ip_blocked' => 'Because of the number of attempts, the IP address above can no longer be used to sign in.',
+                'reset' => 'If this was you, you can choose a new password here: :link',
+                'secure' => 'If this was not you: reset your password now using the link above, do not share your password, and contact the administrators at :contact so they can review the activity.',
+                'no_password' => 'This message never contains your password or a sign-in link.',
+            ],
+            'blocked' => [
+                'subject' => 'Your ATIx Bedrijvendag account has been blocked',
+                'intro' => 'An administrator has blocked your account. You cannot sign in',
+                'until' => ' until :until (:timezone).',
+                'indefinite' => ' until an administrator removes the block.',
+                'contact' => 'A password reset does not remove this block. Contact the administrators at :contact if you think this is a mistake.',
+            ],
+            'unblocked' => [
+                'subject' => 'Your ATIx Bedrijvendag account has been unblocked',
+                'intro' => 'An administrator has removed the block on your account. You can sign in again.',
+                'contact' => 'Did not expect this, or need help? Contact the administrators at :contact.',
+            ],
+        ],
+        'admin' => [
+            'subject' => '[:severity] Sign-in security alert for :account',
+            'intro' => 'An account reached :count consecutive failed password attempts.',
+            'severity' => 'Severity: :severity',
+            'account' => 'Account: :name (:email)',
+            'latest' => 'Latest attempt: :at (:timezone)',
+            'ip' => 'Originating IP address: :ip',
+            'locked' => 'Lockout: :minutes minutes, until :until (:timezone)',
+            'not_locked' => 'Lockout: none yet',
+            'targeted' => 'Accounts targeted by this IP address: :count',
+            'ip_blocked' => 'This IP address has been blocked permanently.',
+            'ip_not_blocked' => 'This IP address was not blocked (protected, internal or invalid address).',
+            'activity' => 'Recent security activity',
+            'link' => 'Open the security page',
+            'footer' => 'You receive this because you hold the permission to receive security notifications. This message contains no passwords, tokens or session data.',
+        ],
+    ],
+    'page' => [
+        'accounts' => 'Accounts',
+        'ips' => 'IP blocks',
+    ],
+];

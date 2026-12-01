@@ -2,8 +2,8 @@
 
 use App\Filament\Pages\Auth\RequestPasswordReset;
 use App\Models\User;
+use App\Notifications\PasswordResetNotification as ResetPassword;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Pages\PasswordReset\ResetPassword as ResetPasswordPage;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Hash;

@@ -1,0 +1,65 @@
+<?php
+
+return [
+    'account_blocked' => 'Dit account is door een beheerder geblokkeerd. Neem contact op met de organisatie van ATIx Bedrijvendag om het te laten herstellen.',
+    'severity' => ['informational' => 'Informatief', 'low' => 'Laag', 'medium' => 'Gemiddeld', 'high' => 'Hoog', 'critical' => 'Kritiek'],
+    'mail' => [
+        'greeting' => 'Beste :name,',
+        'regards' => 'Met vriendelijke groet,',
+        'team' => 'ATIx Bedrijvendag',
+        'reset' => [
+            'subject' => 'Stel je ATIx Bedrijvendag-wachtwoord opnieuw in',
+            'intro' => 'We hebben een verzoek ontvangen om het wachtwoord van je account opnieuw in te stellen.',
+            'button' => 'Kies een nieuw wachtwoord',
+            'expires' => 'Deze link is :minutes minuten geldig en kan één keer worden gebruikt.',
+            'ignore' => 'Heb je dit niet aangevraagd? Negeer deze e-mail dan: je wachtwoord blijft hetzelfde.',
+        ],
+        'user' => [
+            'failed' => [
+                'subject' => 'Beveiligingsmelding: mislukte inlogpogingen op je account',
+                'intro' => 'We hebben meerdere mislukte pogingen gezien om in te loggen op je ATIx Bedrijvendag-account.',
+                'attempts' => 'Aantal mislukte pogingen achter elkaar: :count',
+                'latest' => 'Laatste poging: :at (:timezone)',
+                'ip' => 'IP-adres van de poging: :ip',
+                'locked' => 'Je account is tijdelijk vergrendeld tot :until (:timezone). Tot dan kun je niet met een wachtwoord inloggen.',
+                'not_locked' => 'Je account is nog niet vergrendeld, maar nog een onjuist wachtwoord vergrendelt het tijdelijk.',
+                'ip_blocked' => 'Vanwege het aantal pogingen kan bovenstaand IP-adres niet meer worden gebruikt om in te loggen.',
+                'reset' => 'Was jij het? Kies dan hier een nieuw wachtwoord: :link',
+                'secure' => 'Was jij het niet? Stel dan direct je wachtwoord opnieuw in via bovenstaande link, deel je wachtwoord met niemand en neem contact op met de beheerders via :contact zodat zij de activiteit kunnen controleren.',
+                'no_password' => 'Dit bericht bevat nooit je wachtwoord of een inloglink.',
+            ],
+            'blocked' => [
+                'subject' => 'Je ATIx Bedrijvendag-account is geblokkeerd',
+                'intro' => 'Een beheerder heeft je account geblokkeerd. Je kunt niet inloggen',
+                'until' => ' tot :until (:timezone).',
+                'indefinite' => ' totdat een beheerder de blokkade opheft.',
+                'contact' => 'Een nieuw wachtwoord heft deze blokkade niet op. Neem contact op met de beheerders via :contact als je denkt dat dit een vergissing is.',
+            ],
+            'unblocked' => [
+                'subject' => 'Je ATIx Bedrijvendag-account is gedeblokkeerd',
+                'intro' => 'Een beheerder heeft de blokkade van je account opgeheven. Je kunt weer inloggen.',
+                'contact' => 'Onverwacht, of hulp nodig? Neem contact op met de beheerders via :contact.',
+            ],
+        ],
+        'admin' => [
+            'subject' => '[:severity] Inlogbeveiliging: melding voor :account',
+            'intro' => 'Een account heeft :count mislukte wachtwoordpogingen achter elkaar bereikt.',
+            'severity' => 'Ernst: :severity',
+            'account' => 'Account: :name (:email)',
+            'latest' => 'Laatste poging: :at (:timezone)',
+            'ip' => 'IP-adres van de poging: :ip',
+            'locked' => 'Vergrendeling: :minutes minuten, tot :until (:timezone)',
+            'not_locked' => 'Vergrendeling: nog geen',
+            'targeted' => 'Accounts waarop dit IP-adres zich richtte: :count',
+            'ip_blocked' => 'Dit IP-adres is permanent geblokkeerd.',
+            'ip_not_blocked' => 'Dit IP-adres is niet geblokkeerd (beschermd, intern of ongeldig adres).',
+            'activity' => 'Recente beveiligingsactiviteit',
+            'link' => 'Open de beveiligingspagina',
+            'footer' => 'Je ontvangt dit bericht omdat je de rechten hebt om beveiligingsmeldingen te ontvangen. Het bevat geen wachtwoorden, tokens of sessiegegevens.',
+        ],
+    ],
+    'page' => [
+        'accounts' => 'Accounts',
+        'ips' => 'IP-blokkades',
+    ],
+];

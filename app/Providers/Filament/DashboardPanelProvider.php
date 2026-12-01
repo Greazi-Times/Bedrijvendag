@@ -3,11 +3,14 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Auth\RequestPasswordReset;
+use App\Filament\Pages\Auth\TwoFactorChallenge;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\SecurityOverview;
 use App\Filament\Widgets\BorrelEnrollmentsPerEventChart;
 use App\Filament\Widgets\CompaniesPerEventChart;
 use App\Filament\Widgets\DashboardStatsOverview;
+use App\Http\Middleware\EnforceAuthSecurity;
 use Filafly\Icons\Phosphor\PhosphorIcons;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
@@ -49,7 +52,7 @@ class DashboardPanelProvider extends PanelProvider
                 fn (): string => view('filament.theme-cookie-sync')->render(),
             )
             ->login(Login::class)
-            ->passwordReset()
+            ->passwordReset(RequestPasswordReset::class)
             ->colors([
                 'primary' => '#ff6600',
                 'info' => '#3b82f6',
@@ -83,6 +86,7 @@ class DashboardPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                EnforceAuthSecurity::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
@@ -108,6 +112,7 @@ class DashboardPanelProvider extends PanelProvider
                         userMenuLabel: 'My Profile', // Sets the navigation group for the My Profile page (default = null)
                     )->enableTwoFactorAuthentication(
                         force: true, // force the user to enable 2FA before they can use the application (default = false)
+                        action: TwoFactorChallenge::class,
                     ),
             ]);
     }

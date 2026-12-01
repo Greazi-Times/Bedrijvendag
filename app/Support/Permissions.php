@@ -51,7 +51,7 @@ final class Permissions
         'roles' => ['label' => 'Roles', 'section' => 'Administration', 'description' => 'Roles and the permissions they grant.', 'actions' => ['view', 'create', 'update', 'delete']],
         'permissions' => ['label' => 'Permissions', 'section' => 'Administration', 'description' => 'The overview of which role grants what.', 'actions' => ['view']],
         'audit' => ['label' => 'Audit log', 'section' => 'Administration', 'description' => 'Who did what, from which IP address. Contains personal data.', 'actions' => ['view', 'export', 'manage-retention']],
-        'security' => ['label' => 'Security overview', 'section' => 'Administration', 'description' => 'Failed logins, denied access and security alerts.', 'actions' => ['view', 'manage-alerts']],
+        'security' => ['label' => 'Security overview', 'section' => 'Administration', 'description' => 'Failed logins, denied access and security alerts, plus account lockouts, manual account blocks, IP blocks and the security notification emails.', 'actions' => ['view', 'manage-alerts', 'receive-notifications', 'unlock', 'reset-attempts', 'block', 'unblock', 'ip-view', 'ip-block', 'ip-unblock']],
     ];
 
     /** Standard columns in the permission matrix; other actions are listed under "Other". */
@@ -95,6 +95,14 @@ final class Permissions
         'manage-alerts' => 'Acknowledge alerts',
         'financial' => 'Financial figures',
         'dietary' => 'Dietary wishes',
+        'receive-notifications' => 'Receive security emails',
+        'unlock' => 'Remove lockout',
+        'reset-attempts' => 'Reset failed attempts',
+        'block' => 'Block accounts',
+        'unblock' => 'Unblock accounts',
+        'ip-view' => 'View IP blocks',
+        'ip-block' => 'Block IP addresses',
+        'ip-unblock' => 'Unblock IP addresses',
     ];
 
     /**
@@ -104,6 +112,8 @@ final class Permissions
     private const ADMINISTRATOR_EXCLUDED = [
         'roles.create', 'roles.update', 'roles.delete',
         'audit.export', 'audit.manage-retention', 'security.view', 'security.manage-alerts',
+        'security.receive-notifications', 'security.unlock', 'security.reset-attempts', 'security.block', 'security.unblock',
+        'security.ip-view', 'security.ip-block', 'security.ip-unblock',
     ];
 
     /** @return list<string> */

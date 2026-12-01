@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Auth\SecureUserProvider;
 use App\Contracts\TranslatesText;
 use App\Listeners\AuditAuthenticationEvents;
+use App\Listeners\AuthSecurityListener;
 use App\Models\User;
+use App\Notifications\PasswordResetNotification;
 use App\Policies\RolePolicy;
 use App\Services\DeepLTranslator;
 use App\Settings\HomePageImageSettings;
@@ -14,6 +17,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -35,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(TranslatesText::class, DeepLTranslator::class);
         $this->app->singleton(\App\Services\Analytics\Analytics::class);
+
+        // Filament's reset notification is queued and silently never arrives without a queue worker; ours is sent at once.
+        $this->app->bind(\Filament\Auth\Notifications\ResetPassword::class, fn ($app, array $parameters) => new PasswordResetNotification($parameters['token']));
     }
 
     /**
@@ -93,6 +100,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureAuditing(): void
     {
         Event::subscribe(AuditAuthenticationEvents::class);
+        Event::subscribe(AuthSecurityListener::class);
+
+        Auth::provider('secure-eloquent', fn ($app, array $config) => new SecureUserProvider($app['hash'], $config['model']));
 
         if ($proxies = config('app.trusted_proxies')) {
             TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));

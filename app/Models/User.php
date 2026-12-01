@@ -4,11 +4,14 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\Audited;
+use App\Notifications\PasswordResetNotification;
 use App\Support\Audit;
 use App\Support\Permissions;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Jeffgreco13\FilamentBreezy\Traits\TwoFactorAuthenticatable;
@@ -73,6 +76,27 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function manualBlocks(): HasMany
+    {
+        return $this->hasMany(ManualAccountBlock::class);
+    }
+
+    public function loginState(): HasOne
+    {
+        return $this->hasOne(AccountLoginState::class);
+    }
+
+    /** Fortify's flow. Filament's reset page notifies directly with the same class (see AppServiceProvider). */
+    public function sendPasswordResetNotification($token): void
+    {
+        try {
+            $this->notify(new PasswordResetNotification($token));
+        } catch (\Throwable $e) {
+            // A mail failure must not turn into an error that only existing accounts produce.
+            report($e);
+        }
     }
 
     public function canAccessPanel(Panel $panel): bool

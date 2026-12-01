@@ -16,3 +16,9 @@ Schedule::command('queue:prune-failed --hours=72')->daily();
 
 // Retention (config/privacy.php): daily in the privacy timezone; idempotent, so a missed day only delays it.
 Schedule::command('privacy:cleanup')->dailyAt('03:15')->timezone(config('privacy.timezone'))->withoutOverlapping()->onOneServer();
+
+// Ends expired lockouts in the audit log and drops expired failed-attempt state; see docs/auth-security.md.
+Schedule::command('auth-security:prune')->everyTenMinutes()->withoutOverlapping()->onOneServer();
+
+// Expired password reset tokens are otherwise only replaced when the same address asks again.
+Schedule::command('auth:clear-resets')->daily();

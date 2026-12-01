@@ -252,3 +252,5 @@ function assignFails(EventStand $stand, Company $company): bool
         return true;
     }
 }
+
+require_once __DIR__.'/Support/AuthSecurityHelpers.php';
