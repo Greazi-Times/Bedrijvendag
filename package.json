@@ -21,7 +21,7 @@
         "@types/node": "^22.13.5",
         "@vitejs/plugin-vue": "^6.0.0",
         "@vue/eslint-config-typescript": "^14.3.0",
-        "concurrently": "^9.0.1",
+        "concurrently": "^9.2.5",
         "eslint": "^9.17.0",
         "eslint-config-prettier": "^10.0.1",
         "eslint-import-resolver-typescript": "^4.4.4",
@@ -32,7 +32,7 @@
         "tailwindcss": "^4.2.0",
         "typescript": "^5.2.2",
         "typescript-eslint": "^8.73.0",
-        "vite": "^7.0.4",
+        "vite": "^7.3.8",
         "vue-tsc": "^3.3.14"
     },
     "dependencies": {
@@ -49,7 +49,7 @@
         "reka-ui": "^2.6.1",
         "tailwind-merge": "^3.2.0",
         "tw-animate-css": "^1.2.5",
-        "vue": "^3.5.13",
+        "vue": "^3.5.47",
         "vue-input-otp": "^0.3.2"
     },
     "optionalDependencies": {
